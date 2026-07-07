@@ -1,28 +1,27 @@
-#![no_std]
-#![no_main]
+#![no_std] // (1)
+#![no_main] // (2)
 
 use aya_ebpf::{bindings::xdp_action, macros::xdp, programs::XdpContext};
 use aya_log_ebpf::info;
 
-#[xdp]
-pub fn xdp(ctx: XdpContext) -> u32 {
-    match try_xdp(ctx) {
+#[xdp] // (4)
+pub fn xdp_hello(ctx: XdpContext) -> u32 {
+    // (5)
+    match unsafe { try_xdp_hello(ctx) } {
         Ok(ret) => ret,
         Err(_) => xdp_action::XDP_ABORTED,
     }
 }
 
-fn try_xdp(ctx: XdpContext) -> Result<u32, u32> {
+unsafe fn try_xdp_hello(ctx: XdpContext) -> Result<u32, u32> {
+    // (6)
     info!(&ctx, "received a packet");
+    // (7)
     Ok(xdp_action::XDP_PASS)
 }
 
 #[cfg(not(test))]
-#[panic_handler]
+#[panic_handler] // (3)
 fn panic(_info: &core::panic::PanicInfo) -> ! {
     loop {}
 }
-
-#[unsafe(link_section = "license")]
-#[unsafe(no_mangle)]
-static LICENSE: [u8; 13] = *b"Dual MIT/GPL\0";
